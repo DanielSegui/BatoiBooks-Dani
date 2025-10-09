@@ -1,3 +1,5 @@
+const NOTA_TYPE = "Apunts";
+
 function getBookById(books, bookId){
   const book = books.find(b => b.id === bookId)
   if(!book) throw new Error("El libro no existe");
@@ -37,7 +39,7 @@ function averagePriceOfBooks(books) {
 }
 
 function booksOfTypeNotes(books) {
-  return books.filter(b => b.publisher === "Apunts")
+  return books.filter(b => b.publisher === NOTA_TYPE)
 }
 
 function booksNotSold(books) {
