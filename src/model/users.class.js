@@ -1,62 +1,65 @@
 import User from './user.class.js'
+import { getDBUsers, addDBUser, removeDBUser, changeDBUser, changeDBUserPassword } from '../services/api.js'
 
 export default class Users {
-constructor() {
-this.data = []
-}
-
-populate(users) {
-this.data = users.map(
-u => new User(u.id, u.nick, u.email, u.password)
-)
-}
-
-addUser(userData) {
-let newId;
-
-  if (this.data.length > 0) {
-    const maxId = this.data.reduce((max, u) => Math.max(max, u.id), 0);
-    newId = maxId + 1;
-  } else {
-    newId = 1;
+  constructor() {
+    this.data = []
   }
-const newUser = new User(newId, userData.nick, userData.email, userData.password)
-this.data.push(newUser)
-return newUser
-}
 
-removeUser(id) {
-const index = this.data.findIndex(u => u.id === id)
-if (index === -1) throw new Error('Usuario con id ${id} no existe')
-this.data.splice(index, 1)
-}
+  async populate() {
+    const users = await getDBUsers()
+    this.data = users.map(item => new User(item.id, item.nick, item.email, item.password))
+  }
 
-changeUser(userData) {
-const index = this.data.findIndex(u => u.id === userData.id)
-if (index === -1) throw new Error('Usuario con id ${userData.id} no existe')
-this.data[index] = new User(userData.id, userData.nick, userData.email, userData.password)
-return this.data[index]
-}
+  async addUser(user) {
+    const addedUser = await addDBUser(user)
+    const newUser = new User(addedUser.id, addedUser.nick, addedUser.email, addedUser.password)
+    this.data.push(newUser)
+    return newUser
+  }
 
-getUserById(userId) {
-  const user = this.data.find(u => u.id === userId)
-  if (!user) throw new Error("Usuario con id ${userId} no encontrado")
-  return user
-}
+  async removeUser(userId) {
+    await removeDBUser(userId)
+    const index = this.getUserIndexById(userId)
+    this.data.splice(index, 1)
+  }
 
-getUserIndexById(userId) {
-  const index = this.data.findIndex(u => u.id === userId)
-  if (index === -1) throw new Error("Usuario con id ${userId} no encontrado")
-  return index
-}
+  async changeUser(user) {
+    const updatedUser = await changeDBUser(user)
+    const index = this.getUserIndexById(user.id)
+    const modifiedUser = new User(updatedUser.id, updatedUser.nick, updatedUser.email, updatedUser.password)
+    this.data.splice(index, 1, modifiedUser)
+    return modifiedUser
+  }
 
-getUserByNickName(nick) {
-  const user = this.data.find(u => u.nick === nick)
-  if (!user) throw new Error("Usuario con nick ${nick} no encontrado")
-  return user
-}
+  async changeUserPassword(userId, newPassword) {
+    const updatedUser = await changeDBUserPassword(userId, newPassword)
+    const index = this.getUserIndexById(userId)
+    this.data[index].password = updatedUser.password
+    return this.data[index]
+  }
 
-toString() {
-return this.data.map(u => u.toString()).join('\n')
-}
+  toString() {
+    let text = `Users: ${this.data.length}`
+    this.data.forEach(item => text += `\n${item.toString()}`)
+    return text
+  }
+
+  getUserById(userId) {
+    const user = this.data.find(item => item.id === userId)
+    if (!user) throw new Error(`No existe el usuario con id ${userId}`)
+    return user
+  }
+
+  getUserIndexById(userId) {
+    const index = this.data.findIndex(item => item.id === userId)
+    if (index === -1) throw new Error(`No existe el usuario con id ${userId}`)
+    return index
+  }
+
+  getUserByNickName(nick) {
+    const user = this.data.find(item => item.nick === nick)
+    if (!user) throw new Error(`No existe el usuario con nick ${nick}`)
+    return user
+  }
 }
