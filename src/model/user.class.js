@@ -1,12 +1,12 @@
 export default class User {
-    constructor(id, nick, email, password){
-        this.id = id;
-        this.nick = nick;
-        this.email = email;
-        this.password = password;
-    }
+  constructor(id, nick, email, password) {
+    this.id = id;
+    this.nick = nick;
+    this.email = email;
+    this.password = password;
+  }
 
-    toString(){
-        return 'id: ' + this.id + 'nick: ' + this.nick
-    }
+  toString() {
+    return `User: ${this.id} - ${this.username} - ${this.email}`;
+  }
 }

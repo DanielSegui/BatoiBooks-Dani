@@ -1,35 +1,33 @@
-class Module {
-  constructor({ code, cliteral, vliteral, courseId }) {
-    this.code = code;
-    this.cliteral = cliteral;
-    this.vliteral = vliteral;
-    this.courseId = courseId;
-  }
+import Module from "./module.class.js";
+import { getDBModules } from "../services/modules.api.js";
 
-  toString() {
-    return `${this.code} - ${this.cliteral}`;
-  }
-}
-
-class Modules {
+export default class Modules {
   constructor() {
     this.data = [];
   }
 
-  populate(modules) {
-    // El test espera un array de códigos solamente
-    this.data = modules.map(m => m.code);
+  async populate() {
+    const data = await getDBModules();
+    this.data = data.map(
+      (item) =>
+        new Module(item.code, item.cliteral, item.vliteral, item.courseId)
+    );
   }
 
   toString() {
-    return this.data.join(", ");
+    let text = `Modules: ${this.data.length}`;
+    this.data.forEach((item) => {
+      text += `\n${item.toString()}`;
+    });
+
+    return text;
   }
 
-  getModuleByCode(code) {
-    const module = this.data.find(m => m.code === code);
-    if (!module) throw new Error(`No existe el módulo con code ${code}`);
+  getModuleByCode(moduleCode) {
+    const module = this.data.find((item) => item.code === moduleCode);
+    if (!module) {
+      throw new Error(`No existe el módulo con code ${moduleCode}`);
+    }
     return module;
   }
 }
-
-export default Modules;

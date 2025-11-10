@@ -1,48 +1,74 @@
-import View from './view.class.js'
-import Books from '../model/books.class.js'
-import Modules from '../model/modules.class.js'
-
-const view = new View()
-const books = new Books()
-const modules = new Modules()
-const controller = new Controller(view, books, modules)
-
+import View from "../view/view.class";
+import Users from "../model/users.class";
+import Books from "../model/books.class";
+import Cart from "../model/cart.class";
+import Modules from "../model/modules.class";
 
 export default class Controller {
-  constructor(view, users, books, modules) {
-    this.view = view
-    this.users = users
-    this.books = books
-    this.modules = modules
+  constructor() {
+    this.model= {
+      books: new Books(),
+      modules: new Modules(),
+      users: new Users(),
+      cart: new Cart(),
+    };
+    this.view = new View();
   }
 
   async init() {
     try {
-      // Modules obtiene datos de la API
-      await this.modules.populate()
-      this.view.displayModules(this.modules.data)
-      // Books y Users usan populate "clásico"
-      this.view.displayBooks(this.books.data)
+      await Promise.all([
+        this.model.users.populate(),
+        this.model.books.populate(),
+        this.model.modules.populate(),
+        this.model.cart.populate(),
+      ]);
     } catch (error) {
-      this.view.showMessage(error)
+      this.view.renderMessage("error", "Error de BBDD: " + error);
+    }
+
+    this.view.renderModulesInSelect(this.modules.data);
+    
+    this.books.data.forEach((book) => {
+      this.view.renderBook(book);
+    });
+  }
+
+  handleBookButonClicked(action, bookId){
+    const book = this.model.books.getBookById(bookId);  
+    switch (action) {
+        case 'remove':
+          this.handleRemoveBook(bookId);
+          break;
+          case 'cart':
+            this.model.cart.addItem(book);
+            break;
+          case 'edit':
+            this.view.renderBookInForm(book)
+          default:
+            break;
+      }
+  }
+
+  async handleSubmitBook(payload) {
+    try {
+      const newBook = await this.books.addBook(payload);
+      this.view.renderBook(newBook);
+      this.view.renderMessage("info", "Libro añadido correctamente");
+    } catch (error) {
+      this.view.renderMessage("error", "Error al añadir el libro: " + error);
     }
   }
 
-  async handleSubmitBook(bookData) {
+  async handleRemoveBook(idToRemove) {
+    if (!confirm('¿Estas seguro de que quieres borrar el libro con id ' + idToRemove + '?')) return;
+    idToRemove = parseInt(idToRemove);
     try {
-      const newBook = this.books.addBook(bookData) // Mantener versión original
-      this.view.displayBook(newBook)
+      await this.books.removeBook(idToRemove);
+      this.view.removeBook(idToRemove);
+      this.view.renderMessage("info", "Libro eliminado correctamente");
     } catch (error) {
-      this.view.showMessage(error)
-    }
-  }
-
-  async handleRemoveBook(bookId) {
-    try {
-      this.books.removeBook(bookId) // Mantener versión original
-      this.view.removeBook(bookId)
-    } catch (error) {
-      this.view.showMessage(error)
+      this.view.renderMessage("error", "Error al eliminar el libro: " + error);
     }
   }
 }

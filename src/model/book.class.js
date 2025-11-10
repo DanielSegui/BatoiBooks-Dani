@@ -1,26 +1,18 @@
 export default class Book {
-    constructor(book){
-        this.id = book.id;
-        this.userId = book.userId;
-        this.moduleCode = book.moduleCode;
-        this.publisher = book.publisher;
-        this.price = book.price;
-        this.pages = book.pages;
-        this.status = book.status;
+  constructor(bookData) {
+    this.id = bookData.id;
+    this.userId = bookData.userId,
+    this.moduleCode = bookData.moduleCode,
+    this.publisher = bookData.publisher,
+    this.price = bookData.price,
+    this.pages = bookData.pages,
+    this.status = bookData.status,
+    this.photo = bookData.photo || '',
+    this.comments = bookData.comments || '',
+    this.soldDate = bookData.soldDate || ''
+  }
 
-        //Manera 1 Juan
-        this.photo = book.photo || '';
-        this.comments = book.comments || '';
-        
-        //Manera 2 Juan
-        if(book.soldDate){
-            this.soldDate = book.soldDate
-        }else{
-            this.soldDate = '';
-        }
-    }
-
-    toString(){
-        return 'id: ' + this.id + ', userId: ' + this.userId + ', moduleCode: ' + this.moduleCode + ', price: ' + this.price + ', status: ' + this.status
-    }
+  toString() {
+    return `Book: ${this.id} - ${this.moduleCode} - ${this.publisher}`;
+  }
 }
